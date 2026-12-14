@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <title>Dota 2 — мой пул героев</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101216;
+      --panel: #191d24;
+      --panel-light: #20252e;
+      --border: #303741;
+      --text: #f2f3f5;
+      --muted: #a5acb8;
+      --red: #c94837;
+      --red-light: #e05c47;
+      --gold: #e7b65c;
+      --green: #83bd91;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 18px 34px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -20%, #31333a 0, transparent 48%),
+        radial-gradient(ellipse at 100% 35%, #261716 0, transparent 40%),
+        var(--bg);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #f2bd69;
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(100%, 1420px);
+      margin: 0 auto;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 0 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-mark {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #a73e31;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #e45a43, #812a25);
+      box-shadow: 0 7px 24px #0007;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .brand-overline {
+      color: #e58b77;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .17em;
+    }
+
+    .brand-title {
+      margin-top: 1px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: .03em;
+    }
+
+    .save-indicator {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px #83bd9166;
+    }
+
+    .save-indicator.is-unavailable .save-dot {
+      background: var(--gold);
+      box-shadow: 0 0 12px #e7b65c66;
+    }
+
+    .intro-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 24px;
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background:
+        linear-gradient(115deg, #20242c, #191d24 65%),
+        var(--panel);
+      box-shadow: 0 14px 40px #0003;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: #e18a75;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -.035em;
+    }
+
+    .intro-copy {
+      max-width: 700px;
+      margin: 11px 0 0;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(90px, 1fr));
+      gap: 9px;
+      min-width: min(100%, 335px);
+    }
+
+    .stat {
+      padding: 12px 14px;
+      border: 1px solid #343a45;
+      border-radius: 12px;
+      background: #12151a;
+      text-align: center;
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 23px;
+      font-weight: 850;
+      line-height: 1;
+    }
+
+    .stat-label {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .action-panel {
+      margin-top: 15px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #191d24eF;
+      box-shadow: 0 9px 30px #0002;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 9px;
+    }
+
+    .action-button {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 15px;
+      border: 1px solid #3a414c;
+      border-radius: 11px;
+      background: #272c35;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 750;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .action-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #687180;
+      background: #303641;
+    }
+
+    .action-button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .draw-button {
+      min-width: 226px;
+      justify-content: flex-start;
+      border-color: #9e392e;
+      background: linear-gradient(135deg, #d6533e, #a3322a);
+      box-shadow: 0 7px 20px #a3322a33;
+    }
+
+    .draw-button:hover:not(:disabled) {
+      border-color: #ec705a;
+      background: linear-gradient(135deg, #e15e47, #b33a30);
+    }
+
+    .draw-icon {
+      font-size: 23px;
+      line-height: 1;
+    }
+
+    .draw-label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.2;
+    }
+
+    .draw-label small {
+      margin-top: 4px;
+      color: #ffe2d9;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .edit-button.is-editing {
+      border-color: #a77d3c;
+      background: #49381f;
+      color: #ffe0a2;
+    }
+
+    .action-spacer {
+      flex: 1 1 auto;
+    }
+
+    .edit-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 13px;
+      padding: 12px 14px;
+      border: 1px solid #80612f;
+      border-radius: 11px;
+      background: #342a1a;
+      color: #f4dca9;
+      font-size: 13px;
+    }
+
+    .edit-banner strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pool-message {
+      min-height: 24px;
+      margin: 13px 3px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .roster-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 27px 2px 13px;
+    }
+
+    .roster-heading h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    .roster-heading p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .search-box {
+      width: min(100%, 290px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #191d24;
+      color: var(--muted);
+    }
+
+    .search-box input {
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .search-box input::placeholder {
+      color: #78818e;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 12px;
+    }
+
+    .hero-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      border: 1px solid #303741;
+      border-radius: 13px;
+      background: linear-gradient(155deg, #20252d, #171a20);
+      color: var(--text);
+      text-align: center;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .hero-card:disabled {
+      opacity: 1;
+      color: var(--text);
+    }
+
+    body.is-editing .hero-card {
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    body.is-editing .hero-card:hover {
+      transform: translateY(-2px);
+      border-color: #737d8b;
+      background: #252b34;
+    }
+
+    .hero-card.is-available {
+      border-color: #39414c;
+    }
+
+    .hero-card.is-excluded {
+      border-color: #292e36;
+      background: #171a1f;
+    }
+
+    .hero-card.is-picked {
+      border-color: #343a43;
+      background: #171a1f;
+    }
+
+    .hero-card.is-pending {
+      border-color: #ba8738;
+      box-shadow: 0 0 0 1px #ba873833, 0 0 22px #e7b65c16;
+    }
+
+    .hero-art {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.62 / 1;
+      display: block;
+      overflow: hidden;
+      border: 1px solid #343a43;
+      border-radius: 8px;
+      background: #111419;
+    }
+
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: filter .2s ease, opacity .2s ease, transform .2s ease;
+    }
+
+    .image-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 70% 25%, #713b34, transparent 42%),
+        linear-gradient(135deg, #333843, #191c22);
+      color: #f3d7c6;
+      font-size: 29px;
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .hero-card.is-excluded .hero-image,
+    .hero-card.is-picked .hero-image {
+      filter: grayscale(1);
+      opacity: .42;
+      transform: scale(.84);
+    }
+
+    .hero-card.is-excluded .image-fallback,
+    .hero-card.is-picked .image-fallback {
+      filter: grayscale(1);
+      opacity: .5;
+      transform: scale(.84);
+    }
+
+    .hero-card.is-excluded .hero-art,
+    .hero-card.is-picked .hero-art {
+      background: #111419;
+    }
+
+    .hero-name {
+      min-height: 39px;
+      display: grid;
+      place-items: center;
+      padding: 7px 2px 2px;
+      color: #eceef1;
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-card.is-excluded .hero-name,
+    .hero-card.is-picked .hero-name {
+      color: #9da3ad;
+    }
+
+    .hero-state {
+      min-height: 18px;
+      display: grid;
+      place-items: center;
+      padding: 2px 1px 1px;
+      color: #aeb6c2;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .075em;
+      line-height: 1.2;
+    }
+
+    .hero-card.is-available .hero-state {
+      color: #8fbd9b;
+    }
+
+    .hero-card.is-excluded .hero-state {
+      color: #818995;
+    }
+
+    .hero-card.is-picked .hero-state {
+      color: #b0a083;
+    }
+
+    .hero-card.is-pending .hero-state {
+      color: #edc575;
+    }
+
+    .empty-state {
+      margin-top: 14px;
+      padding: 28px 18px;
+      border: 1px dashed #454c58;
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 25px;
+      padding: 15px 2px 0;
+      border-top: 1px solid #292e36;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-copy {
+      max-width: 700px;
+    }
+
+    .backup-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .small-button {
+      min-height: 36px;
+      padding: 7px 11px;
+      border: 1px solid #343a45;
+      border-radius: 9px;
+      background: #191d24;
+      color: #cbd0d8;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .small-button:hover {
+      border-color: #697382;
+      color: white;
+    }
+
+    .result-dialog {
+      width: min(510px, calc(100vw - 28px));
+      max-width: 510px;
+      padding: 0;
+      border: 1px solid #555e6b;
+      border-radius: 21px;
+      background: #1b1f26;
+      color: var(--text);
+      box-shadow: 0 25px 90px #000b;
+    }
+
+    .result-dialog::backdrop {
+      background: #07090dcc;
+      backdrop-filter: blur(7px);
+    }
+
+    .result-inner {
+      padding: 22px;
+      text-align: center;
+    }
+
+    .result-kicker {
+      margin: 0 0 13px;
+      color: #e9b762;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .17em;
+    }
+
+    .result-art {
+      width: min(100%, 400px);
+      aspect-ratio: 1.62 / 1;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid #525966;
+      border-radius: 12px;
+      background: #111419;
+    }
+
+    .result-art img,
+    .result-art .image-fallback {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .result-art .image-fallback {
+      font-size: 58px;
+    }
+
+    .result-name {
+      margin: 15px 0 5px;
+      font-size: clamp(26px, 7vw, 34px);
+      line-height: 1.12;
+      letter-spacing: -.03em;
+    }
+
+    .result-copy {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .dialog-actions .action-button {
+      min-height: 43px;
+    }
+
+    .dialog-close {
+      border-color: #9e392e;
+      background: #b43e32;
+    }
+
+    .dialog-note {
+      margin: 13px 0 0;
+      color: #818995;
+      font-size: 11px;
+    }
+
+    @media (max-width: 820px) {
+      .intro-panel {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .stats {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 17px 12px 25px;
+      }
+
+      .site-header {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 18px;
+      }
+
+      .intro-panel {
+        padding: 19px;
+      }
+
+      .action-panel {
+        padding: 11px;
+      }
+
+      .action-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .draw-button {
+        grid-column: 1 / -1;
+        justify-content: center;
+      }
+
+      .action-button {
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+
+      .draw-button {
+        font-size: 14px;
+      }
+
+      .action-spacer {
+        display: none;
+      }
+
+      .roster-heading {
+        align-items: stretch;
+        flex-direction: column;
+        margin-top: 23px;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+
+      .hero-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .hero-card {
+        padding: 7px;
+      }
+
+      .hero-name {
+        font-size: 13px;
+      }
+
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">D2</div>
+        <div>
+          <div class="brand-overline">PERSONAL HERO PICKER</div>
+          <div class="brand-title">Мой пул героев</div>
+        </div>
+      </div>
+
+      <div class="save-indicator" id="saveIndicator">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="saveLabel">Автосохранение включено</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-panel" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Dota 2 · случайный выбор</p>
+          <h1 id="pageTitle">Кого сыграть сегодня?</h1>
+          <p class="intro-copy">
+            Настрой пул, нажми кнопку — и получи случайного героя.
+            Уже выбранные и исключённые герои повторно не выпадают.
+          </p>
+        </div>
+
+        <div class="stats" aria-label="Состояние пула">
+          <div class="stat">
+            <span class="stat-number" id="availableCount">0</span>
+            <span class="stat-label">в пуле</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number" id="pickedCount">0</span>
+            <span class="stat-label">уже выбраны</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number" id="excludedCount">0</span>
+            <span class="stat-label">исключены</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="action-panel" aria-label="Управление пулом">
+        <div class="action-row">
+          <button class="action-button draw-button" id="randomButton" type="button">
+            <span class="draw-icon" aria-hidden="true">🎲</span>
+            <span class="draw-label">
+              <span>Выбрать героя</span>
+              <small>Случайный выбор без повторов</small>
+            </span>
+          </button>
+
+          <button class="action-button edit-button" id="editButton" type="button">
+            <span aria-hidden="true">⚙</span>
+            <span>Настроить пул</span>
+          </button>
+
+          <button class="action-button" id="undoButton" type="button">
+            <span aria-hidden="true">↶</span>
+            <span>Отменить последний</span>
+          </button>
+
+          <button class="action-button" id="resetPickedButton" type="button">
+            <span aria-hidden="true">↻</span>
+            <span>Вернуть выбранных</span>
+          </button>
+
+          <button class="action-button" id="resetAllButton" type="button">
+            <span aria-hidden="true">⟲</span>
+            <span>Вернуть всех</span>
+          </button>
+
+          <span class="action-spacer"></span>
+        </div>
+
+        <div class="edit-banner" id="editBanner" hidden>
+          <span aria-hidden="true">✦</span>
+          <div>
+            <strong>Режим настройки</strong>
+            Нажимай на карточки: яркие герои участвуют в рандоме, серые — исключены.
+            Нажми «Готово», когда закончишь.
+          </div>
+        </div>
+
+        <p class="pool-message" id="poolMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="rosterTitle">
+        <div class="roster-heading">
+          <div>
+            <h2 id="rosterTitle">Список героев</h2>
+            <p>Иконки и названия не накладываются друг на друга.</p>
+          </div>
+
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Найти героя…"
+              autocomplete="off"
+              aria-label="Найти героя по названию"
+            >
+          </label>
+        </div>
+
+        <div class="hero-grid" id="heroGrid"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          Герои по такому запросу не найдены.
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-copy">
+        Состояние хранится в этом браузере. Для переноса на другое устройство
+        скачай резервную копию. Для загрузки иконок нужен интернет.
+      </div>
+
+      <div class="backup-buttons">
+        <button class="small-button" id="exportButton" type="button">
+          Скачать резервную копию
+        </button>
+        <button class="small-button" id="importButton" type="button">
+          Загрузить копию
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="result-dialog" id="resultDialog" aria-labelledby="resultName">
+    <div class="result-inner">
+      <p class="result-kicker">ТВОЙ СЛУЧАЙНЫЙ ГЕРОЙ</p>
+
+      <div class="result-art">
+        <img id="resultImage" alt="" hidden>
+        <span class="image-fallback" id="resultFallback" hidden></span>
+      </div>
+
+      <h2 class="result-name" id="resultName">Герой</h2>
+      <p class="result-copy">
+        Закрой результат, чтобы убрать героя из активного пула.
+      </p>
+
+      <div class="dialog-actions">
+        <button
+          class="action-button dialog-close"
+          id="closeResultButton"
+          type="button"
+          autofocus
+        >
+          Закрыть и убрать из пула
+        </button>
+        <button class="action-button" id="keepResultButton" type="button">
+          Оставить в пуле
+        </button>
+      </div>
+
+      <p class="dialog-note">
+        Если герой был выбран случайно, его можно вернуть кнопкой «Отменить последний».
+      </p>
+    </div>
+  </dialog>
+
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "dota2-personal-hero-picker-v1";
+
+    const HEROES = [
+      { id: "arc_warden", name: "Arc Warden", slugs: ["arc_warden"] },
+      { id: "axe", name: "Axe", slugs: ["axe"] },
+      {
+        id: "bex_bogg",
+        name: "Bex & Bogg",
+        slugs: ["bex", "bex_bogg"],
+        extraImages: [
+          "https://cdn.steamstatic.com/apps/dota2/images/dota_react//bex/wallpaper_bex_campfire_large.png",
+          "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/bex/wallpaper_bex_campfire_large.png"
+        ]
+      },
+      { id: "crystal_maiden", name: "Crystal Maiden", slugs: ["crystal_maiden"] },
+      { id: "dark_seer", name: "Dark Seer", slugs: ["dark_seer"] },
+      { id: "dawnbreaker", name: "Dawnbreaker", slugs: ["dawnbreaker"] },
+      { id: "dazzle", name: "Dazzle", slugs: ["dazzle"] },
+      { id: "gyrocopter", name: "Gyrocopter", slugs: ["gyrocopter"] },
+      { id: "hoodwink", name: "Hoodwink", slugs: ["hoodwink"] },
+      { id: "invoker", name: "Invoker", slugs: ["invoker"] },
+      {
+        id: "keeper_of_the_light",
+        name: "Keeper of the Light",
+        slugs: ["keeper_of_the_light", "keeperofthelight"]
+      },
+      { id: "kez", name: "Kez", slugs: ["kez"] },
+      { id: "kunkka", name: "Kunkka", slugs: ["kunkka"] },
+      { id: "largo", name: "Largo", slugs: ["largo"] },
+      {
+        id: "legion_commander",
+        name: "Legion Commander",
+        slugs: ["legion_commander"]
+      },
+      { id: "lina", name: "Lina", slugs: ["lina"] },
+      { id: "marci", name: "Marci", slugs: ["marci"] },
+      { id: "mars", name: "Mars", slugs: ["mars"] },
+      { id: "mirana", name: "Mirana", slugs: ["mirana"] },
+      { id: "muerta", name: "Muerta", slugs: ["muerta"] },
+      { id: "oracle", name: "Oracle", slugs: ["oracle"] },
+      { id: "snapfire", name: "Snapfire", slugs: ["snapfire"] },
+      { id: "sniper", name: "Sniper", slugs: ["sniper"] },
+      {
+        id: "spirit_breaker",
+        name: "Spirit Breaker",
+        slugs: ["spirit_breaker"]
+      },
+      { id: "techies", name: "Techies", slugs: ["techies"] },
+      {
+        id: "timbersaw",
+        name: "Timbersaw",
+        slugs: ["shredder", "timbersaw"]
+      },
+      {
+        id: "troll_warlord",
+        name: "Troll Warlord",
+        slugs: ["troll_warlord"]
+      },
+      { id: "ursa", name: "Ursa", slugs: ["ursa"] },
+      { id: "venomancer", name: "Venomancer", slugs: ["venomancer"] },
+      { id: "void_spirit", name: "Void Spirit", slugs: ["void_spirit"] },
+      {
+        id: "windranger",
+        name: "Windranger",
+        slugs: ["windrunner", "windranger"]
+      }
+    ];
+
+    const IMAGE_BASES = [
+      "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/",
+      "https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/"
+    ];
+
+    const heroGrid = document.getElementById("heroGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const randomButton = document.getElementById("randomButton");
+    const editButton = document.getElementById("editButton");
+    const undoButton = document.getElementById("undoButton");
+    const resetPickedButton = document.getElementById("resetPickedButton");
+    const resetAllButton = document.getElementById("resetAllButton");
+    const editBanner = document.getElementById("editBanner");
+    const poolMessage = document.getElementById("poolMessage");
+    const resultDialog = document.getElementById("resultDialog");
+    const resultImage = document.getElementById("resultImage");
+    const resultFallback = document.getElementById("resultFallback");
+    const resultName = document.getElementById("resultName");
+    const importFile = document.getElementById("importFile");
+    const saveIndicator = document.getElementById("saveIndicator");
+    const saveLabel = document.getElementById("saveLabel");
+
+    let storageAvailable = true;
+    let editing = false;
+    let state = loadState();
+
+    function freshState() {
+      return {
+        excluded: [],
+        picked: [],
+        lastPickedId: null,
+        pendingId: null
+      };
+    }
+
+    function normalizeState(raw) {
+      const source = raw && typeof raw === "object" ? raw : {};
+      const validIds = new Set(HEROES.map(hero => hero.id));
+
+      const excluded = Array.isArray(source.excluded)
+        ? [...new Set(source.excluded.filter(id => validIds.has(id)))]
+        : [];
+
+      const excludedSet = new Set(excluded);
+
+      const picked = Array.isArray(source.picked)
+        ? [...new Set(source.picked.filter(id => validIds.has(id) && !excludedSet.has(id)))]
+        : [];
+
+      const pickedSet = new Set(picked);
+
+      let pendingId = validIds.has(source.pendingId) ? source.pendingId : null;
+      if (
+        pendingId &&
+        (excludedSet.has(pendingId) || pickedSet.has(pendingId))
+      ) {
+        pendingId = null;
+      }
+
+      let lastPickedId = validIds.has(source.lastPickedId)
+        ? source.lastPickedId
+        : null;
+
+      if (!lastPickedId || !pickedSet.has(lastPickedId)) {
+        lastPickedId = null;
+      }
+
+      return { excluded, picked, lastPickedId, pendingId };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? normalizeState(JSON.parse(saved)) : freshState();
+      } catch (error) {
+        storageAvailable = false;
+        return freshState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        storageAvailable = true;
+      } catch (error) {
+        storageAvailable = false;
+      }
+      updateStorageIndicator();
+    }
+
+    function updateStorageIndicator() {
+      saveIndicator.classList.toggle("is-unavailable", !storageAvailable);
+      saveLabel.textContent = storageAvailable
+        ? "Автосохранение включено"
+        : "Автосохранение недоступно — скачай копию";
+    }
+
+    function isExcluded(id) {
+      return state.excluded.includes(id);
+    }
+
+    function isPicked(id) {
+      return state.picked.includes(id);
+    }
+
+    function isAvailable(id) {
+      return (
+        !isExcluded(id) &&
+        !isPicked(id) &&
+        state.pendingId !== id
+      );
+    }
+
+    function getAvailableHeroes() {
+      return HEROES.filter(hero => isAvailable(hero.id));
+    }
+
+    function initials(name) {
+      const words = name
+        .replace(/&/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (words.length < 2) {
+        return (words[0] || "?").slice(0, 2).toUpperCase();
+      }
+
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    function imageSources(hero) {
+      const slugs = hero.slugs || [hero.id];
+      const sources = [];
+
+      for (const slug of slugs) {
+        for (const base of IMAGE_BASES) {
+          sources.push(base + slug + ".png");
+        }
+      }
+
+      if (Array.isArray(hero.extraImages)) {
+        sources.push(...hero.extraImages);
+      }
+
+      return [...new Set(sources)];
+    }
+
+    function setHeroImage(img, fallback, hero, eager = false) {
+      const sources = imageSources(hero);
+      let currentIndex = 0;
+
+      img.alt = hero.name + " — изображение героя Dota 2";
+      img.loading = eager ? "eager" : "lazy";
+      img.decoding = "async";
+      img.hidden = false;
+
+      fallback.textContent = initials(hero.name);
+      fallback.hidden = true;
+
+      img.onerror = () => {
+        currentIndex += 1;
+
+        if (currentIndex < sources.length) {
+          img.src = sources[currentIndex];
+          return;
+        }
+
+        img.hidden = true;
+        fallback.hidden = false;
+      };
+
+      if (sources.length > 0) {
+        img.src = sources[0];
+      } else {
+        img.hidden = true;
+        fallback.hidden = false;
+      }
+    }
+
+    function createHeroCard(hero) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "hero-card";
+      card.disabled = !editing;
+
+      const pending = state.pendingId === hero.id;
+      const picked = isPicked(hero.id);
+      const excluded = isExcluded(hero.id);
+      const available = isAvailable(hero.id);
+
+      if (pending) {
+        card.classList.add("is-pending");
+      } else if (picked) {
+        card.classList.add("is-picked");
+      } else if (excluded) {
+        card.classList.add("is-excluded");
+      } else {
+        card.classList.add("is-available");
+      }
+
+      card.setAttribute("aria-pressed", String(available));
+
+      let stateText;
+      if (pending) {
+        stateText = "ВЫПАЛ СЕЙЧАС";
+      } else if (picked) {
+        stateText = editing ? "НАЖМИ, ЧТОБЫ ВЕРНУТЬ" : "УЖЕ ВЫБРАН";
+      } else if (excluded) {
+        stateText = editing ? "НАЖМИ, ЧТОБЫ ВЕРНУТЬ" : "ВНЕ ПУЛА";
+      } else {
+        stateText = editing ? "НАЖМИ, ЧТОБЫ УБРАТЬ" : "В ПУЛЕ";
+      }
+
+      const art = document.createElement("span");
+      art.className = "hero-art";
+
+      const img = document.createElement("img");
+      img.className = "hero-image";
+
+      const fallback = document.createElement("span");
+      fallback.className = "image-fallback";
+      fallback.hidden = true;
+
+      setHeroImage(img, fallback, hero);
+      art.append(img, fallback);
+
+      const name = document.createElement("span");
+      name.className = "hero-name";
+      name.textContent = hero.name;
+
+      const status = document.createElement("span");
+      status.className = "hero-state";
+      status.textContent = stateText;
+
+      card.setAttribute(
+        "aria-label",
+        hero.name + ". " + stateText + (editing ? ". Нажми, чтобы переключить." : ".")
+      );
+
+      card.append(art, name, status);
+
+      card.addEventListener("click", () => {
+        if (!editing || state.pendingId) {
+          return;
+        }
+
+        if (isAvailable(hero.id)) {
+          state.excluded = [...state.excluded, hero.id];
+        } else {
+          state.excluded = state.excluded.filter(id => id !== hero.id);
+          state.picked = state.picked.filter(id => id !== hero.id);
+
+          if (state.lastPickedId === hero.id) {
+            state.lastPickedId = null;
+          }
+        }
+
+        saveState();
+        render();
+      });
+
+      return card;
+    }
+
+    function render() {
+      const availableHeroes = getAvailableHeroes();
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const visibleHeroes = HEROES.filter(hero =>
+        hero.name.toLocaleLowerCase().includes(query)
+      );
+
+      document.getElementById("availableCount").textContent =
+        String(availableHeroes.length);
+      document.getElementById("pickedCount").textContent =
+        String(state.picked.length);
+      document.getElementById("excludedCount").textContent =
+        String(state.excluded.length);
+
+      heroGrid.replaceChildren(...visibleHeroes.map(createHeroCard));
+      emptyState.hidden = visibleHeroes.length !== 0;
+
+      editBanner.hidden = !editing;
+      document.body.classList.toggle("is-editing", editing);
+
+      editButton.classList.toggle("is-editing", editing);
+      editButton.innerHTML = editing
+        ? '<span aria-hidden="true">✓</span><span>Готово</span>'
+        : '<span aria-hidden="true">⚙</span><span>Настроить пул</span>';
+
+      editButton.disabled = Boolean(state.pendingId);
+      randomButton.disabled =
+        editing || Boolean(state.pendingId) || availableHeroes.length === 0;
+      undoButton.disabled =
+        Boolean(state.pendingId) || !state.lastPickedId;
+      resetPickedButton.disabled =
+        Boolean(state.pendingId) || state.picked.length === 0;
+      resetAllButton.disabled =
+        Boolean(state.pendingId) ||
+        (state.picked.length === 0 && state.excluded.length === 0);
+
+      if (editing) {
+        poolMessage.textContent =
+          "Настрой список: нажимай на карточки и затем нажми «Готово».";
+      } else if (state.pendingId) {
+        poolMessage.textContent =
+          "Результат открыт. Закрой его, чтобы отметить героя выбранным.";
+      } else if (availableHeroes.length === 0 && state.picked.length > 0) {
+        poolMessage.textContent =
+          "Активный пул закончился. Верни выбранных героев или включи других в настройках.";
+      } else if (availableHeroes.length === 0) {
+        poolMessage.textContent =
+          "В пуле нет героев. Открой «Настроить пул» и верни нужных.";
+      } else {
+        poolMessage.textContent =
+          "Готово к выбору: " + availableHeroes.length + " героев в активном пуле.";
+      }
+
+      updateStorageIndicator();
+    }
+
+    function secureRandomIndex(length) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const range = 0x100000000;
+        const limit = Math.floor(range / length) * length;
+        const buffer = new Uint32Array(1);
+
+        do {
+          window.crypto.getRandomValues(buffer);
+        } while (buffer[0] >= limit);
+
+        return buffer[0] % length;
+      }
+
+      return Math.floor(Math.random() * length);
+    }
+
+    function openResultDialog(heroId) {
+      const hero = HEROES.find(item => item.id === heroId);
+      if (!hero) {
+        return;
+      }
+
+      resultName.textContent = hero.name;
+      setHeroImage(resultImage, resultFallback, hero, true);
+
+      if (typeof resultDialog.showModal === "function") {
+        if (!resultDialog.open) {
+          resultDialog.showModal();
+        }
+      } else {
+        resultDialog.setAttribute("open", "");
+      }
+    }
+
+    function closeResultDialog() {
+      if (typeof resultDialog.close === "function") {
+        resultDialog.close();
+      } else {
+        resultDialog.removeAttribute("open");
+        commitPendingPick();
+      }
+    }
+
+    function commitPendingPick() {
+      const id = state.pendingId;
+      if (!id) {
+        return;
+      }
+
+      state.pendingId = null;
+
+      if (!state.excluded.includes(id) && !state.picked.includes(id)) {
+        state.picked = [...state.picked, id];
+      }
+
+      state.lastPickedId = state.picked.includes(id) ? id : null;
+
+      saveState();
+      render();
+    }
+
+    randomButton.addEventListener("click", () => {
+      const pool = getAvailableHeroes();
+      if (pool.length === 0 || editing || state.pendingId) {
+        return;
+      }
+
+      const hero = pool[secureRandomIndex(pool.length)];
+      state.pendingId = hero.id;
+
+      saveState();
+      render();
+      openResultDialog(hero.id);
+    });
+
+    editButton.addEventListener("click", () => {
+      if (state.pendingId) {
+        return;
+      }
+
+      editing = !editing;
+      render();
+    });
+
+    undoButton.addEventListener("click", () => {
+      if (!state.lastPickedId) {
+        return;
+      }
+
+      const id = state.lastPickedId;
+      state.picked = state.picked.filter(item => item !== id);
+      state.lastPickedId = null;
+
+      saveState();
+      render();
+    });
+
+    resetPickedButton.addEventListener("click", () => {
+      if (state.picked.length === 0 || state.pendingId) {
+        return;
+      }
+
+      const confirmed = window.confirm(
+        "Вернуть в пул всех уже выбранных героев? Ручные исключения останутся исключёнными."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      state.picked = [];
+      state.lastPickedId = null;
+
+      saveState();
+      render();
+    });
+
+    resetAllButton.addEventListener("click", () => {
+      if (state.pendingId) {
+        return;
+      }
+
+      const confirmed = window.confirm(
+        "Вернуть всех 31 героя в пул? Будут сняты и ручные исключения, и отметки о выбранных героях."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      state = freshState();
+      editing = false;
+
+      saveState();
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+
+    document.getElementById("closeResultButton").addEventListener("click", () => {
+      closeResultDialog();
+    });
+
+    document.getElementById("keepResultButton").addEventListener("click", () => {
+      state.pendingId = null;
+      saveState();
+      render();
+      closeResultDialog();
+    });
+
+    resultDialog.addEventListener("close", commitPendingPick);
+
+    resultDialog.addEventListener("click", event => {
+      if (event.target === resultDialog) {
+        closeResultDialog();
+      }
+    });
+
+    document.getElementById("exportButton").addEventListener("click", () => {
+      const backup = {
+        app: "dota2-personal-hero-picker",
+        version: 1,
+        excluded: state.excluded,
+        picked: state.picked,
+        lastPickedId: state.lastPickedId
+      };
+
+      const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "dota-heroes-backup.json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importButton").addEventListener("click", () => {
+      importFile.value = "";
+      importFile.click();
+    });
+
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files && importFile.files[0];
+      if (!file) {
+        return;
+      }
+
+      try {
+        const content = await file.text();
+        const parsed = JSON.parse(content);
+
+        if (
+          !parsed ||
+          typeof parsed !== "object" ||
+          (!Array.isArray(parsed.excluded) && !Array.isArray(parsed.picked))
+        ) {
+          throw new Error("Файл не похож на резервную копию этого рандомайзера.");
+        }
+
+        state = normalizeState(parsed);
+        state.pendingId = null;
+        editing = false;
+
+        saveState();
+        render();
+        window.alert("Резервная копия загружена.");
+      } catch (error) {
+        window.alert(
+          "Не удалось загрузить файл. Выбери JSON-копию, скачанную с этого сайта."
+        );
+      }
+    });
+
+    render();
+
+    if (state.pendingId) {
+      window.setTimeout(() => {
+        openResultDialog(state.pendingId);
+      }, 0);
+    }
+  </script>
+</body>
+</html>
